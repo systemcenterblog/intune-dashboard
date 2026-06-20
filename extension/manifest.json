@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Intune Software Metering Insights",
+  "version": "1.0.0",
+  "description": "Side panel for Intune co-managed devices: app usage / software metering KPIs, charts, and CSV export sourced from Microsoft Graph.",
+  "permissions": ["identity", "sidePanel", "storage"],
+  "host_permissions": [
+    "https://graph.microsoft.com/*",
+    "https://login.microsoftonline.com/*",
+    "https://intune.microsoft.com/*",
+    "https://endpoint.microsoft.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://intune.microsoft.com/*",
+        "https://endpoint.microsoft.com/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "side_panel": {
+    "default_path": "sidepanel/sidepanel.html"
+  },
+  "action": {
+    "default_title": "Intune Software Metering Insights"
+  }
+}

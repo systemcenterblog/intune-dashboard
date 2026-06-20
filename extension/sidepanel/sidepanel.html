@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Intune Software Metering</title>
+<link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Software Metering</div>
+    <div id="authArea" class="auth-area">
+      <button id="btnSignIn" class="btn btn-primary">Sign in</button>
+      <div id="signedInArea" class="signed-in" style="display:none;">
+        <span id="accountLabel" class="account-label"></span>
+        <button id="btnSignOut" class="btn btn-ghost">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <section id="settingsPanel" class="settings-panel">
+    <label for="scriptIdInput">Metering script ID (per tenant)</label>
+    <div class="settings-row">
+      <input id="scriptIdInput" type="text" placeholder="00000000-0000-0000-0000-000000000000" />
+      <button id="btnSaveScriptId" class="btn">Save</button>
+    </div>
+    <p class="hint">GUID of the Proactive Remediation (deviceHealthScript) that runs <code>software-metering-detect.ps1</code>. Same value as the standalone dashboard's Settings &rarr; Customers &rarr; Software metering script ID.</p>
+  </section>
+
+  <div id="signedOutNotice" class="notice">Sign in with an account that has <code>DeviceManagementConfiguration.Read.All</code> to load usage data.</div>
+  <div id="meteringEmpty" class="notice" style="display:none;">No metering script ID configured for this tenant yet. Paste one above and click Save.</div>
+  <div id="meteringLoading" class="notice" style="display:none;">Loading usage data&hellip;</div>
+  <div id="meteringError" class="error-banner" style="display:none;"></div>
+
+  <main id="meteringMain" style="display:none;">
+    <section class="kpi-row">
+      <div id="kDevicesTile" class="kpi-tile">
+        <div class="kpi-value" id="kMeteringDevices">&mdash;</div>
+        <div class="kpi-label">Devices reporting</div>
+        <div class="kpi-sub" id="kMeteringDevicesSub">&mdash;</div>
+      </div>
+      <div id="kAppsTile" class="kpi-tile">
+        <div class="kpi-value" id="kMeteringApps">&mdash;</div>
+        <div class="kpi-label">Apps tracked</div>
+      </div>
+      <div id="kIdleTile" class="kpi-tile kpi-clickable">
+        <div class="kpi-value" id="kMeteringIdle">&mdash;</div>
+        <div class="kpi-label">Likely unused</div>
+      </div>
+      <div id="kReclaimTile" class="kpi-tile kpi-clickable">
+        <div class="kpi-value" id="kMeteringReclaim">&mdash;</div>
+        <div class="kpi-label">Reclaim candidates</div>
+      </div>
+    </section>
+    <button id="btnClearKpiFilter" class="btn btn-ghost" style="display:none;">Clear filter</button>
+
+    <section class="chart-row">
+      <div id="usageDonut" class="donut-wrap"></div>
+      <div id="usageDonutLegend" class="donut-legend"></div>
+    </section>
+
+    <section class="toolbar">
+      <input id="meteringFilter" type="text" placeholder="Filter by app or publisher&hellip;" />
+      <button id="btnRefresh" class="btn">Refresh</button>
+      <button id="btnExport" class="btn">Export CSV</button>
+    </section>
+
+    <section id="appsView">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th data-sort="app">App</th>
+            <th data-sort="publisher">Publisher</th>
+            <th data-sort="installs">Installs</th>
+            <th data-sort="active30d">Active 30d</th>
+            <th data-sort="idle90d">Idle 90d+</th>
+            <th data-sort="neverLaunched">Never launched</th>
+            <th data-sort="lastFleetUse">Last fleet use</th>
+          </tr>
+        </thead>
+        <tbody id="meteringAppRows"></tbody>
+      </table>
+      <div class="table-footnote"><span id="meteringAppCount">0</span> apps<span id="meteringFootnote"></span></div>
+    </section>
+
+    <section id="drillView" style="display:none;">
+      <button id="btnDrillBack" class="btn btn-ghost">&larr; Back to apps</button>
+      <h3 id="drillTitle"></h3>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th data-sort-drill="deviceName">Device</th>
+            <th data-sort-drill="userInitial">User</th>
+            <th data-sort-drill="version">Version</th>
+            <th data-sort-drill="daysSinceUse">Days since use</th>
+            <th data-sort-drill="lastReported">Last reported</th>
+          </tr>
+        </thead>
+        <tbody id="meteringDrillRows"></tbody>
+      </table>
+      <div class="table-footnote"><span id="meteringDrillCount">0</span> devices</div>
+    </section>
+  </main>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
